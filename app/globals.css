@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #701a2e;
+  --color-burgundy-deep: #2a0710;
+  --color-ivory: #fbf4ec;
+  --color-paper: #fffaf4;
+  --color-blush: #e6c3ba;
+  --color-gold: #e2c391;
+  --color-ink: #241013;
+  --color-muted: #705a5c;
+  --color-line: #e3d6d3;
+  --font-names: var(--font-playfair), Georgia, serif;
+  --font-display: var(--font-jost), system-ui, sans-serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+@layer components {
+  /* Headings are large and light. */
+  .font-display {
+    font-weight: 350;
+  }
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid currentColor;
+  padding: 0.5rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background-color 200ms,
+    color 200ms;
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+}
+
+@utility btn-solid {
+  border-color: var(--color-burgundy);
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+  &:hover:not(:disabled) {
+    background: var(--color-burgundy-deep);
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #a58d8c;
+  background: var(--color-paper);
+  padding: 0.625rem 0.75rem;
+  /* 16px keeps iOS from zooming in on focus. */
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+/* ---------- The film: photos behind, story in front ---------- */
+
+.shot {
+  opacity: 0;
+  transition: opacity 1600ms ease-in-out;
+}
+.shot[data-active="true"] {
+  opacity: 1;
+}
+/* Pulls focus when the invitation opens: a blurred copy fades away over the sharp one. */
+.soft-focus {
+  transition: opacity 2200ms ease-out;
+}
+[data-opened="true"] .soft-focus {
+  opacity: 0;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.film-text {
+  text-shadow: 0 1px 24px rgb(20 2 7 / 0.55);
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+  background: #120206;
+}
+
+/* Extra padding keeps long strokes inside the wipe. */
+.script {
+  display: inline-block;
+  padding: 0.25em 0.35em;
+  margin: -0.25em -0.35em;
+  font-family: var(--font-names);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Half-circle cut-outs where the ticket would tear: 18rem is the height of its top part. */
+.ticket {
+  mask: radial-gradient(circle 0.8rem at 0 18rem, transparent 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 0.8rem at 100% 18rem, transparent 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+
+.letter textarea {
+  line-height: 2.5rem;
+  background-image: linear-gradient(transparent calc(2.5rem - 1px), rgb(185 143 85 / 0.45) 0);
+  background-size: 100% 2.5rem;
+  background-attachment: local;
+}
+
+/* Perforated edge of a postage stamp. */
+.stamp {
+  mask:
+    conic-gradient(#000 0 0) content-box,
+    radial-gradient(circle, #000 0.21rem, transparent 0.23rem) 0 0 / 0.5rem 0.5rem round;
+}
+
+.ornament path,
+.ornament circle {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camera {
+    animation: camera 22s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  .shot:nth-child(even) .camera {
+    animation-name: camera-back;
+  }
+  .shot[data-active="true"] .camera {
+    animation-play-state: running;
+  }
+  @keyframes camera {
+    from {
+      transform: scale(1.02);
+    }
+    to {
+      transform: scale(1.16) translate(-1.5%, -2%);
+    }
+  }
+  @keyframes camera-back {
+    from {
+      transform: scale(1.16) translate(1.5%, 1%);
+    }
+    to {
+      transform: scale(1.02);
+    }
+  }
+
+  .light {
+    animation: light 14s ease-in-out infinite alternate;
+  }
+  @keyframes light {
+    from {
+      opacity: 0.25;
+      transform: translate(-12%, -6%);
+    }
+    to {
+      opacity: 0.75;
+      transform: translate(14%, 8%);
+    }
+  }
+
+  [data-opened="true"] .bar {
+    animation: letterbox 3800ms ease-in-out both;
+  }
+  @keyframes letterbox {
+    22%,
+    72% {
+      height: 11svh;
+    }
+  }
+
+  .write {
+    animation: write 1300ms 150ms cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+  .write-late {
+    animation-delay: 600ms;
+  }
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .fade {
+    animation: fade 800ms 600ms both;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Elements wait until they are scrolled into view, then settle one after another. */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(1.75rem);
+    filter: blur(6px);
+    transition:
+      opacity 750ms,
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 750ms;
+    transition-delay: calc(var(--order, 0) * 80ms);
+  }
+  [data-reveal][data-seen] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  [data-reveal="script"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  [data-reveal="script"] > .script {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1200ms cubic-bezier(0.45, 0, 0.3, 1);
+    transition-delay: calc(var(--order, 0) * 80ms);
+  }
+  [data-reveal="script"][data-seen] > .script {
+    clip-path: inset(0 0 0 0);
+  }
+  [data-reveal="draw"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  [data-reveal="draw"] :is(path, circle) {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1600ms ease-in-out;
+    transition-delay: calc(var(--i, 0) * 16ms);
+  }
+  [data-reveal="draw"][data-seen] :is(path, circle) {
+    stroke-dashoffset: 0;
+  }
+
+  .reel {
+    animation: reel 60s linear infinite;
+  }
+  .reel-back {
+    animation-direction: reverse;
+  }
+  .reel-row:hover .reel,
+  .reel-row:focus-within .reel {
+    animation-play-state: paused;
+  }
+  @keyframes reel {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+  .light {
+    opacity: 0.4;
+  }
+  .reel-row {
+    overflow-x: auto;
+  }
+}
